@@ -60,7 +60,8 @@ function buildShift(seed,day=LAST){R=seeded(seed);BRIEFS={};BD=[5,LAST].includes
   brief:()=>{const b=add(genBrief);add(()=>genAbsent(b),45)}};
  const may=w=>one([null,w]);
  // учебные дни: немного дел, новое идёт первым, верных и неверных заявок примерно поровну
- [,()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
+ // день 0: показ обновлений, по одному делу на каждую новинку; меняется вместе со списком UPD в days.js
+ [()=>{A.rep(null);A.rep('disc');A.rep('other');add(()=>genExamReq(null,1));A.hire('up');A.hire(null,1);A.hire('days')},()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
   ()=>{A.hire(null);A.hire(N[0]);A.pick('hire');A.hire('up');for(const w of mix([one(['days','proof']),null]))A.hire(w,w?0:1);A.pick('back')},
   ()=>{A.pick('wave');A.air();A.pick('wave');A.hire(may(H[0]));A.rep(may(P[0]))},
   ()=>{A.brk(null);for(const w of mix([B[0],B[1],null,B[2]]))A.brk(w);A.hire(may(H[0]))},
@@ -88,7 +89,7 @@ const csum=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return(h%46
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 function encodeShift(seed,nick,ds,day=LAST){const s=[RULES,day,seed.toString(36),b64(nick.trim().slice(0,32)),ds.map(x=>x.i.toString(36)+x.d+'~'+Math.min(1295,x.s).toString(36)).join('~')].join('.');return'HAD.'+s+'.'+csum(s)}
-function decodeShift(text){const v=text.match(/HAD\.(\d+)\.[\w.-]{6}/);if(v&&+v[1]!=RULES)throw Error('Это код от другой версии игры. Пусть новичок обновит страницу и сыграет заново.');const m=text.match(/HAD\.(\d+)\.([1-8])\.([0-9a-z]+)\.([\w-]*)\.([0-9a-z~]+)\.([0-9a-z]{3})(?![0-9a-z])/);
+function decodeShift(text){const v=text.match(/HAD\.(\d+)\.[\w.-]{6}/);if(v&&+v[1]!=RULES)throw Error('Это код от другой версии игры. Пусть новичок обновит страницу и сыграет заново.');const m=text.match(/HAD\.(\d+)\.([0-8])\.([0-9a-z]+)\.([\w-]*)\.([0-9a-z~]+)\.([0-9a-z]{3})(?![0-9a-z])/);
  if(!m)throw Error('Это не похоже на код смены. Он начинается с HAD и копируется целиком.');
  if(csum(m.slice(1,6).join('.'))!=m[6])throw Error('Код повреждён. Попроси новичка скопировать его ещё раз.');
  const q=buildShift(parseInt(m[3],36),+m[2]),a=m[5].split('~'),ds=[],seen=new Set;for(let k=0;k<a.length;k+=2){const i=parseInt(a[k][0],36),d=a[k].slice(1),c=q[i];if(!c||seen.has(i)||a[k+1]===undefined)throw Error('Код повреждён.');seen.add(i);ds.push({i,d,s:parseInt(a[k+1],36),r:judgeEv(c,d)})}

@@ -126,7 +126,7 @@ const examBad={
  form:['Пункт 1 не по форме',()=>'В первом пункте нужен не только тег, но и имя со статиком текстом.'],
  edit:['Заявка отредактирована',()=>'Под заявкой стоит «изменено». Поданное не редактируют, ошибся: подай заново (п. 3.22).'],
  tag:['Не хватает тега',()=>'Последним пунктом нужен тег @HAD.']};
-function genExamReq(want=null){const st=one(Object.keys(EXAM)),r=int(1,+st[0]),p=person('IN',r);
+function genExamReq(want=null,low=0){const st=one(Object.keys(EXAM).slice(low)),r=low?1:int(1,+st[0]),p=person('IN',r);
  return{k:'doc',t:'examreq',p,s:hello(p,'exam'),h:'#запись-на-экзамен-in',x:{st,r},edited:want=='edit',rows:[['1',row1(p,want)],['2',st],['3','сейчас'],['4',want=='tag'?'':'@HAD']],
  facts:[['Ранг',r],['Взыскания','нет']],bad:want,why:want?examBad[want][1]({st,r}):'Форма полная, можно звать в голосовой.'+(r<+st[0]?` Ранг пока ${r}, но сдать заранее можно. Отчёт ${st} он подаст, когда получит ${st[0]} ранг.`:'')}}
 
