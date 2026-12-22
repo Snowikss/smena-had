@@ -52,3 +52,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @media(max-width:380px){.path button{width:38px;height:38px}}
 .cand dl{background:none;padding:0;margin:0;flex:1}.cand dt,.cand dd{padding:0;border:0;text-align:left;color:#16203f;overflow-wrap:anywhere}.cand dt{color:#4d5a80;font-size:14px;align-self:center}
 @media(max-width:480px){.cand{gap:10px;padding:10px}.cand img{width:64px}.cand dl{gap:3px 9px;font-size:15px}.cand dt{font-size:13px}}
+.warned,.warned.nm{color:#d8293a;text-shadow:0 0 10px #d8293a88}
+.clk small{display:block;font-size:12px;line-height:1.1;color:var(--dim);font-weight:500}header .clk{text-align:right;line-height:1.2;white-space:nowrap}
+.dday{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px;margin:10px 14px}.dday::before,.dday::after{content:"";flex:1;height:1px;background:var(--line)}
+.cand dl{grid-template-columns:auto minmax(0,1fr)}.cand dd{overflow-wrap:break-word}.cand{align-items:flex-start}#dlg .shots{max-width:none;margin-bottom:12px}#dlg h2{overflow-wrap:anywhere}button.lnk{overflow-wrap:anywhere;text-align:left}.pf dd{text-align:right}
+.msg time{white-space:nowrap}.rows li{grid-template-columns:30px minmax(0,1fr)}
+@media(max-width:480px){.cand{flex-wrap:wrap}.cand img{width:56px}.cand dl{flex:1 1 100%}}

@@ -1,6 +1,6 @@
 // Смена целиком выводится из зерна: те же дела увидит наставник, когда откроет демку по коду.
 // RULES поднимай при любой правке data.js, gen.js или shift.js: коды от старых правил игра откажется читать.
-const RULES=7;
+const RULES=8;
 const SELF={f:0,name:'Ты',id:10101,d:'HAD',r:6,look:[0,0,0],m:'bore'};
 const BOSS={f:0,name:'Victor Stone',id:10001,d:'HAD',r:12,look:[1,3,1],m:'bore',role:'Chief HAD'};
 const MATE={f:1,name:'Nora Walsh',id:10007,d:'HAD',r:7,look:[0,4,0],m:'clown'};
@@ -13,7 +13,7 @@ function genPatrol(){const vs=mix(['dance','drink','music','gun','cards','color'
  const f=mix([...vs,...os]).map(a=>{const d=one(['PM','PM','DES','PSED','IN']),p=person(d,d=='IN'?int(1,3):d=='PM'?int(4,8):int(6,9));return{a,p,wear:a=='color'?one(['IN','PM','DES','PSED'].filter(x=>x!=d)):d}});
  return{k:'patrol',ch:'hall',p:BOSS,h:'Обход холла',f,s:'В холле трое нарушают. Возьми боди-камеру и сними каждого. Пусть не видят, что снимаешь, а то разбегутся.'}}
 function genPenalty(pat){const v=one(pat.f.filter(x=>ACTS[x.a][0])),old=rnd(2),oth=pat.f.filter(x=>x!=v&&ACTS[x.a][0]),tag=p=>row1(p);
- const F=(n,l,o,why)=>({n,l,o:mix(o.map((t,i)=>({t,ok:!i}))),why});
+ if(old)v.p.warn=1;const F=(n,l,o,why)=>({n,l,o:mix(o.map((t,i)=>({t,ok:!i}))),why});
  return{k:'form',t:'penalty',ch:'pun',p:BOSS,h:'#выдача-наказаний',v,old,s:`Записи с обхода видел. Оформи ${v.p.name}: сегодняшнее нарушение тянет на устный. Сначала глянь таблицу, вдруг там уже что-то висит.`,
  fix:{1:'me',6:'@Chief HAD @Deputy Chief HAD'},fields:[
  F(2,'Кто нарушил',[tag(v.p),...oth.map(x=>tag(x.p))],`Chief просил оформить ${v.p.name}.`),
@@ -50,18 +50,18 @@ const nickOf=p=>`${p.d} | ${p.name} | ${p.id}`;
 
 const CHAN={hire:'hire',break:'break',examreq:'exam',report:'report',leave:'leave'};
 const LAST=8; // последний день, полная смена
-function buildShift(seed,day=LAST){R=seeded(seed);BRIEFS={};BD=[5,LAST].includes(day)?one(['PM','DES','PSED']):'';const out=[],used=[];let t=day<LAST?1005:960;const B=mix(['late','short','sum','brief','form','tag','dept']),P=mix(Object.keys(reportBad)),L=mix(['rank','work','month','gap','dept']),H=mix(Object.keys(hireBad));
+function buildShift(seed,day=LAST){R=seeded(seed);BRIEFS={};BD=[5,LAST].includes(day)?one(['PM','DES','PSED']):'';const out=[],used=[];let t=day<LAST?1005:960;const B=mix(['late','short','sum','brief','form','tag','dept']),P=mix(Object.keys(reportBad)),L=mix(['rank','work','month','gap','dept']),H=mix([...Object.keys(hireBad),'up']),N=mix(['med','drive','crime','black']);
  const brk=w=>{for(const k of[w,w,...mix(['late','short','tag']),'edge',...Array(30).fill().map((_,i)=>i%2?'edge':null)])try{return genBreak(k)}catch{}};
  const add=(f,step=int(1,2)*5)=>{t+=step;NOW=t;const c=f();c.at=NOW;c.ch??=CHAN[c.t]||(c.t=='intern'?'chat':'dm');out.push(c);NOW=0;return c};
- const A={brk:w=>add(()=>brk(w)),leave:w=>add(()=>genLeave(w)),rep:w=>add(()=>genReport(w)),pick:k=>add(()=>genPick(k,used)),hire:w=>add(()=>genHire(w)),
+ const A={brk:w=>add(()=>brk(w)),leave:w=>add(()=>genLeave(w)),rep:w=>add(()=>genReport(w)),pick:k=>add(()=>genPick(k,used)),hire:(w,again)=>add(()=>genHire(w,again)),
   exam:()=>add(()=>{const q=genExamReq(),e=genExam(q.x.st);return{...e,k:'examcall',ch:'exam',p:q.p,s:q.s,req:q,h:'Экзамен '+q.x.st}}),
-  bad:()=>add(()=>genExamReq(one(['rank','form','edit','tag']))),
+  bad:()=>add(()=>genExamReq(one(['form','edit','tag']))),
   air:()=>{t=Math.ceil(t/10)*10-6;const a=add(genAir,10);add(()=>genAirReport(a),51)},
   brief:()=>{const b=add(genBrief);add(()=>genAbsent(b),45)}};
  const may=w=>one([null,w]);
  // учебные дни: немного дел, новое идёт первым, верных и неверных заявок примерно поровну
  [,()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
-  ()=>{A.hire(null);A.hire(H[0]);A.pick('hire');A.hire(may(H[1]));A.rep(may(P[0]));A.hire(H[2]);A.pick('hire')},
+  ()=>{A.hire(null);A.hire(N[0]);A.pick('hire');A.hire('up');for(const w of mix([one(['days','proof']),null]))A.hire(w,w?0:1);A.pick('back')},
   ()=>{A.pick('wave');A.air();A.pick('wave');A.hire(may(H[0]));A.rep(may(P[0]))},
   ()=>{A.brk(null);for(const w of mix([B[0],B[1],null,B[2]]))A.brk(w);A.hire(may(H[0]))},
   ()=>{A.pick('brief');A.brief();A.pick('brief');A.brk(may(B[0]));A.exam()},

@@ -1,7 +1,7 @@
 // Стаж: что открывается в какой день. Дела каждого дня собирает buildShift в shift.js, уроки лежат в lessons.js.
 const DAYS=[null,
 {t:'Экзамены и отчёты',ic:'exam',bg:'exam',ch:['had','memo','exam','chat','report'],les:['exam','report'],mid:'report',hi:'с первым днём! Сегодня только интерны: сначала экзамены, потом их отчёты. Не бойся, они боятся больше.'},
-{t:'Приём на работу',ic:'people',bg:'hall',ch:['hire'],les:['hire'],hi:'сегодня собеседования. Улыбайся всем, верь только документам.'},
+{t:'Приём на работу',ic:'people',bg:'hall',ch:['hire'],les:['hire','back'],mid:'back',hi:'сегодня собеседования. Улыбайся всем, верь только документам.'},
 {t:'Гос. волны',ic:'radio',bg:'studio',ch:['dep','wave'],les:['dep'],hi:'сегодня эфир. Займи слоты вежливо, с другими организациями не воюй.'},
 {t:'Перерывы',ic:'clock',bg:'office',ch:['break'],les:['break'],hi:'сегодня все захотят есть. Считай минуты и смотри, кого тегают.'},
 {t:'Брифинги',ic:'mega',bg:'paleto',ch:['brief'],les:['brief'],hi:'сегодня собираешь людей ты. И разбираешься, кто не пришёл и почему.'},
@@ -9,7 +9,7 @@ const DAYS=[null,
 {t:'Обход и выговоры',ic:'cam',bg:'hall',ch:['hall','pun','table'],les:['hall','pun'],mid:'pun',hi:'сегодня берёшь боди-камеру. Кого поймаешь, того и оформишь.'},
 {t:'Полная смена',ic:'star',bg:'hall',ch:[],les:[],hi:'учёба кончилась. Сегодня чаты на тебе целиком, заявки идут сами. Торопить не буду.'}];
 // mid: урок, который ждёт первой такой заявки посреди смены, чтобы не читать два подряд
-const first=D=>D.les.filter(k=>k!=D.mid),MID={report:c=>c.t=='report',pun:c=>c.t=='penalty'};
+const first=D=>D.les.filter(k=>k!=D.mid),MID={back:c=>c.t=='hire'&&c.x?.ex,report:c=>c.t=='report',pun:c=>c.t=='penalty'};
 const dayOf=k=>DAYS.findIndex(d=>d&&d.ch.includes(k)),lesDay=k=>DAYS.findIndex(d=>d&&d.les.includes(k)),PASS=.8;
 const SIZE=[0,6,7,6,6,6,6,6,19],RANKS=n=>n>7?'Старший сотрудник HAD':n>3?'Сотрудник HAD':'Стажёр HAD';
 const FACES=[[0,[0,0,0]],[1,[0,1,0]],[0,[2,3,1]],[1,[2,0,2]],[0,[1,4,2]],[1,[1,2,1]],[0,[3,0,0]],[1,[3,3,0]]];
