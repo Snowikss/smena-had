@@ -7,24 +7,56 @@ const q=(h,s)=>h.querySelector(s);
 
 /* ---- экзамен ---- */
 const VAG=['Ээ… ну это… там, где… вы поняли.','Я знаю! Просто слово вылетело.','А можно звонок другу?','Это было на слайде. Точно было на слайде.'];
-function exam(host,c,U,done){stop();let i=0,marks='',hint=0,vague,asked;const p=c.p,sad=c.try2,fit=innerWidth>759?'meet':'slice';
- const tile=(k,p,n)=>`<div class="tile ${k=='them'?'big':'me'} d-${p.d}" data-t="${k}"><svg viewBox="-150 -150 300 390" preserveAspectRatio="xMidYMin ${fit}" aria-hidden="true"></svg><b>${n}</b>${k=='them'?'<p class="cap" role="status"></p>':''}</div>`;
- host.innerHTML=`<div class="call">${tile('them',p,U.nick(p))}${tile('me',SELF,'Ты')}</div><section class="desk"></section>`;
- const them=q(host,'[data-t=them]'),me=q(host,'[data-t=me]'),desk=q(host,'.desk'),mood=m=>q(them,'svg').innerHTML=Toon.live(p,m);q(me,'svg').innerHTML=Toon.live(SELF);
- const say=t=>{them.classList.add('talk');U.type(q(host,'.cap'),t,()=>them.classList.remove('talk'))};
- const row=(a,cls='')=>`<div class="btns ${cls}">${a.map(([k,t,c])=>`<button data-s="${k}" class="${c||''}">${t}</button>`).join('')}</div>`;
- const ask=()=>{const x=c.qs[i];vague=(p.id+i*7)%3==0;asked=0;mood('');desk.innerHTML=`<div class="dt"><b>${c.h}</b><span>${marks.split('').map(m=>m=='1'?'<i class="y">+</i>':'<i class="n">−</i>').join('')}${i+1} из 4</span></div><p class="ask">${U.esc(x.q)}</p>${row([['y','+ Верно','ok'],['n','− Неверно','no'],['u','Уточнить'],['h','Подсказать']])}<button class="key" data-s="t">Ответ по таблице</button>`;say(vague?VAG[(p.id+i)%4]:x.a)};
- const verdict=()=>{desk.innerHTML=`<div class="dt"><b>Решение за тобой</b><span>${marks.split('').map(m=>m=='1'?'<i class="y">+</i>':'<i class="n">−</i>').join('')}</span></div><p class="ask">Проходного балла нет. ${sad?'Это у него уже первая пересдача.'.replace('него',p.f?'неё':'него'):'Это первая попытка.'}</p>${row([['pass','Сдал'.replace('Сдал',p.f?'Сдала':'Сдал'),'ok'],['fail',p.f?'Не сдала':'Не сдал','no']])}`;say('Ну что там? Не томите!')};
- on(host,'click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,x=c.qs[i];
-  if(k=='u'){U.sfx('tap');if(asked)return say('Вы уже спрашивали. Мне страшно.');asked=1;say(vague?x.a:gx('Ну я же сказал{|а}: ',p)+x.a);vague=0}
-  if(k=='t'){U.sfx('tap');b.outerHTML=`<p class="key"><small>По таблице</small>${U.esc(x.r)}</p>`;return}
-  if(k=='h'){hint=1;U.sfx('bad');mood('good');U.toast('Подсказывать нельзя! Можно один раз уточнить.','bad');say('О, спасибо! Так и хотел'+(p.f?'а':'')+' сказать.')}
+// голосовой канал: плитки участников, кнопки снизу и чат канала
+function room(host,p,U){const tile=(k,p,n)=>`<div class="tile ${k} d-${p.d}" data-t="${k}"><svg viewBox="-150 -140 300 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div class="off">${U.ava(p,'xl')}</div><b>${n}</b></div>`;
+ host.innerHTML=`<div class="vtop"><div class="call">${tile('them',p,U.nick(p))}${tile('me',SELF,U.nick(U.me()))}</div><div class="vctl"><button data-s="snd" aria-label="Звук" aria-pressed="${!U.muted()}">🎧</button><button data-s="cam" aria-label="Моя камера" aria-pressed="true">📷</button><button class="hang" data-a="leave" aria-label="Выйти из канала">📞</button></div></div><div class="vside"><div class="vlog" role="log"></div><section class="desk"></section></div>`;
+ const them=q(host,'.tile.them'),me=q(host,'.tile.me'),log=q(host,'.vlog'),mood=m=>q(them,'svg').innerHTML=Toon.live(p,m);q(me,'svg').innerHTML=Toon.live(SELF);mood('');
+ const down=()=>log.scrollTop=log.scrollHeight,add=(who,h)=>{const e=document.createElement('div');e.className='vm';e.innerHTML=`${U.ava(who)}<div><b class="nm c-${who.d}">${U.esc(U.nick(who))}</b>${h}</div>`;log.append(e);down();return e};
+ const say=t=>{const e=q(add(p,'<p></p>'),'p');me.classList.remove('talk');them.classList.add('talk');const iv=setInterval(()=>e.isConnected?down():clearInterval(iv),120);U.type(e,t,()=>{clearInterval(iv);them.classList.remove('talk');down()})},ask=t=>{add(U.me(),`<p>${U.esc(t)}</p>`);me.classList.add('talk');setTimeout(()=>me.classList.remove('talk'),900)};
+ const note=h=>{const e=document.createElement('div');e.className='vn';e.innerHTML=h+'<small>Это видишь только ты</small>';log.append(e);down()};
+ on(host,'click',e=>{const b=e.target.closest('[data-s]'),k=b?.dataset.s;if(k=='snd')b.setAttribute('aria-pressed',!U.mute());if(k=='cam')b.setAttribute('aria-pressed',!me.classList.toggle('nocam'))});
+ return{them,me,desk:q(host,'.desk'),mood,say,ask,note,add}}
+const gen=(s,p)=>s.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>p.f?f:m);
+function exam(host,c,U,done){stop();let i=0,marks='',hint=0,vague,asked;const p=c.p,sad=c.try2,{desk,mood,say,ask:me,note}=room(host,p,U);
+ const row=(a,cls='')=>`<div class="btns ${cls}">${a.map(([k,t,c])=>`<button data-s="${k}" class="${c||''}">${t}</button>`).join('')}</div>`,pm=()=>marks.split('').map(m=>m=='1'?'<i class="y">+</i>':'<i class="n">−</i>').join('');
+ const ask=()=>{const x=c.qs[i];vague=(p.id+i*7)%3==0;asked=0;mood('');desk.innerHTML=`<div class="dt"><b>${c.h}</b><span>${pm()}${i+1} из 4</span></div>${row([['y','+ Верно','ok'],['n','− Неверно','no'],['u','Уточнить'],['h','Подсказать']])}<button class="key" data-s="t">Ответ по таблице</button>`;me(x.q);say(vague?VAG[(p.id+i)%4]:x.a)};
+ const verdict=()=>{desk.innerHTML=`<div class="dt"><b>Решение за тобой</b><span>${pm()}</span></div><p>Проходного балла нет. ${sad?`Это у ${p.f?'неё':'него'} уже первая пересдача.`:'Это первая попытка.'}</p>${row([['pass',p.f?'Сдала':'Сдал','ok'],['fail',p.f?'Не сдала':'Не сдал','no']])}`;say('Ну что там? Не томите!')};
+ on(host,'click',e=>{const b=e.target.closest('.desk [data-s]');if(!b)return;const k=b.dataset.s,x=c.qs[i];
+  if(k=='u'){U.sfx('tap');me('Уточните, пожалуйста.');if(asked)return say('Вы уже спрашивали. Мне страшно.');asked=1;say(vague?x.a:gx('Ну я же сказал{|а}: ',p)+x.a);vague=0}
+  if(k=='t'){U.sfx('tap');b.remove();note(`<b>Ответ по таблице</b><p>${U.esc(x.r)}</p>`);return}
+  if(k=='h'){hint=1;U.sfx('bad');mood('good');me(`Может, так: ${x.r}`);U.toast('Подсказывать нельзя! Можно один раз уточнить.','bad');say('О, спасибо! Так и хотел'+(p.f?'а':'')+' сказать.')}
   if(k=='y'||k=='n'){marks+=k=='y'?1:0;mood(k=='y'?'good':'bad');U.sfx(k=='y'?'pop':'stamp');desk.querySelectorAll('button').forEach(b=>b.disabled=true);clearTimeout(tm);tm=setTimeout(()=>++i<4?ask():verdict(),650)}
   if(k=='pass'){mood('good');fin('1')}
-  if(k=='fail'){mood('bad');U.sfx('stamp');desk.innerHTML=`<div class="dt"><b>Когда можно прийти снова?</b></div>${row([['w0','Через 30 минут'],['w1','Через час'],['w2','Завтра']],'one')}`;say(TEMPER[p.m].no[0].replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>p.f?f:m))}
+  if(k=='fail'){mood('bad');U.sfx('stamp');desk.innerHTML=`<div class="dt"><b>Когда можно прийти снова?</b></div>${row([['w0','Через 30 минут'],['w1','Через час'],['w2','Завтра']],'one')}`;say(gen(TEMPER[p.m].no[0],p))}
   if(k[0]=='w')fin('0'+k[1])});
  const fin=v=>{desk.querySelectorAll('button').forEach(b=>b.disabled=true);setTimeout(()=>{stop();done('e'+marks+v+(hint?'h':''))},700)};
  ask()}
+
+/* ---- собеседование: документы, база, осмотр, вопросы, предупреждение, решение ---- */
+function hire(host,c,U,done){stop();const p=c.p,seen={},{them,desk,mood,say,ask,note,add}=room(host,p,U);let view='',tq=0;
+ const btn=(k,t,cl='',on=1)=>`<button data-s="${k}" class="${cl} ${seen[k]?'did':''}" ${on?'':'disabled'}>${seen[k]?'✓ ':''}${t}</button>`,back='<button data-s="menu" class="key">Назад</button>';
+ const cam=v=>{view=v;q(them,'.hands')?.remove();q(them,'svg').setAttribute('viewBox',v=='face'?'-116 -130 232 252':'-150 -140 300 330');if(v=='hands')them.insertAdjacentHTML('beforeend',`<div class="hands"><img src="${Toon.wrist(p)}" alt="Рука: предплечье и кисть"></div>`)};
+ const P={menu(){cam('');const ok=seen.docs&&seen.base&&seen.look;desk.innerHTML=`<div class="btns">${btn('docs','Документы')}${btn('base','Проверить по базе')}${btn('look','Осмотр')}${btn('talk','Задать вопрос','',tq<3)}${btn('warn','Предупредить')}<button data-s="dec" class="go" ${ok?'':'disabled'}>Решение</button></div>${ok?'':'<p class="tip">Решение откроется после документов, базы и осмотра.</p>'}`},
+  look(){desk.innerHTML=`<div class="dt"><b>Осмотр</b></div><div class="btns"><button data-s="face" class="${view=='face'?'sel':''}">Лицо ближе</button><button data-s="hands" class="${view=='hands'?'sel':''}">Показать руки</button><button data-s="body" class="${view?'':'sel'}">Общий вид</button><button data-s="cat">Каталог</button></div>${back}`},
+  dec(){desk.innerHTML=`<div class="dt"><b>Что решаешь?</b></div><div class="btns"><button data-s="yes" class="ok">Выдать договор</button><button data-s="up">На восстановление</button><button data-s="fix">Исправить внешность</button><button data-s="ref" class="no">Отказать</button></div>${back}`},
+  fix(){desk.innerHTML=`<div class="dt"><b>Что исправить?</b></div><div class="chips">${lookCats(p.f).map(k=>`<button data-s="v${k}">${LOOKS[k].n}</button>`).join('')}</div><button data-s="dec" class="key">Назад</button>`},
+  ref(){desk.innerHTML=`<div class="dt"><b>Причина отказа</b></div><div class="chips">${Object.entries(hireBad).map(([k,v],n)=>k=='look'?'':`<button data-s="n${n}">${v[0]}</button>`).join('')}</div><button data-s="dec" class="key">Назад</button>`}};
+ const fin=(d,t,m)=>{ask(t);mood(m);cam('');desk.querySelectorAll('button').forEach(b=>b.disabled=true);tm=setTimeout(()=>{stop();done(d)},1100)};
+ on(host,'click',e=>{const b=e.target.closest('.desk [data-s]');if(!b||b.disabled)return;const k=b.dataset.s;U.sfx('tap');
+  if(k=='docs'){if(!seen.docs){ask('Покажите документы, пожалуйста.');add(p,`<p>Вот, держите.</p>${U.embed('Документы',c.rows)}`).scrollIntoView({block:'start'})}seen.docs=1;P.menu()}
+  else if(k=='base'){if(!seen.base)note(`<b>База штата: ${U.esc(p.name)}</b>${U.dl(c.facts)}`);seen.base=1;P.menu()}
+  else if(k=='look'){if(!seen.look){ask('Теперь осмотр. Посмотрите в камеру.');say('Вот так нормально видно?')}seen.look=1;cam('face');P.look()}
+  else if(k=='face'||k=='body'){cam(k=='face'?k:'');P.look()}
+  else if(k=='hands'){if(!seen.hands){ask('Закатайте рукава и покажите руки.');say(p.v.t!='none'&&lookOf('t',p.v.t).arm?'Вот. Тату давно сделано, если что.':'Вот, чисто.')}seen.hands=1;cam(k);P.look()}
+  else if(k=='cat')U.dlg(`<h2>Каталог внешности</h2><div class="looks">${catalog(p.f)}</div>`)
+  else if(k=='talk'){const x=TALK[tq];ask(x[0]);say(x[1][(p.id+tq)%3]);tq++;if(tq>2)seen.talk=1;P.menu()}
+  else if(k=='warn'){if(!seen.warn){ask('Предупреждаю: уход до конца интернатуры это чёрный список или $15.000 в казну, пункт 3.17.');say(p.f?'Поняла, согласна.':'Понял, согласен.')}seen.warn=1;P.menu()}
+  else if(k=='yes')fin(seen.warn?'k':'k0','Вы приняты. Подписываем договор.','good')
+  else if(k=='up')fin('u','Это восстановление, вам на портал штата.','')
+  else if(k[0]=='v')fin(k,`Внешность не по кодексу: ${LOOKS[k[1]].n.toLowerCase()}. Исправьте и возвращайтесь.`,'bad')
+  else if(/^n\d/.test(k)){U.sfx('stamp');fin(k,`Вынужден${SELF.f?'а':''} отказать: ${Object.values(hireBad)[k[1]][0].toLowerCase()}.`,'bad')}
+  else P[k]?.()});
+ P.menu();ask('Здравствуйте! Отдел кадров, собеседование. Слышно меня?');say('Здравствуйте, слышно. '+c.s)}
 
 /* ---- холл ---- */
 const HW=2300,HH=420;
@@ -65,4 +97,4 @@ function air(host,c,U,done){stop();const x=c.x;let sel=[];const idx=()=>sel.map(
  on(host,'click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled||b.dataset.s=='wave')return;const k=b.dataset.s;if(k!='go'){const t=+k;sel=sel.includes(t)?sel.filter(a=>a!=t):sel.length<3?[...sel,t]:sel;U.sfx('tap');pick();return}
   sel.sort((a,b)=>a-b);const er=waveErr(x,sel),d0=idx();stop();U.dep(er?`${er} Chief поправил: занимаем ${c.best.map(hm).join(', ')}.`:`Занимаем гос. волну на ${sel.map(hm).join(', ')}.`,!er);live(er?c.best:sel,d0)});
  pick()}
-return{exam,patrol,air,stop,HW,HH}})();
+return{exam,hire,patrol,air,stop,HW,HH}})();

@@ -1,0 +1,7 @@
+/* Каталог внешности: и отдельная страница, и окно в игре */
+.lookbar{display:flex;gap:8px;position:sticky;top:0;z-index:2;background:inherit;padding:10px 0}.lookbar button{flex:1;min-height:44px;border-radius:8px}.lookbar [aria-pressed=true]{background:#2f62ff;color:#fff}
+.lookc{margin:0 0 26px}.lookc h2{font-size:18px;margin:0 0 4px}.lookc h2 small{font-weight:500;font-size:14px;color:#a2a9ba;margin-left:4px}.lookc p{color:#c3c9d8;font-size:15px}
+#app .lookc ul,#dlg .lookc ul,.lookc ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.lookc li,#dlg .lookc li{background:#1a1c25;border-radius:8px;padding:0 0 10px;overflow:hidden}.lookc li::before,#dlg .lookc ul li::before{display:none}
+.lookc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#38415a}.lookc li b,.lookc li small{display:block;padding:0 10px;line-height:1.3}.lookc li b{font-size:15px;margin-top:8px}.lookc li small{font-size:13px;margin-top:3px;color:#7fdcae}.lookc .n small{color:#ff9aa6}
+.lookn{font-size:14px;color:#a2a9ba}

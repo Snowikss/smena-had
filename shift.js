@@ -1,6 +1,6 @@
 // Смена целиком выводится из зерна: те же дела увидит наставник, когда откроет демку по коду.
 // RULES поднимай при любой правке data.js, gen.js или shift.js: коды от старых правил игра откажется читать.
-const RULES=9;
+const RULES=10;
 const SELF={f:0,name:'Ты',id:10101,d:'HAD',r:6,look:[0,0,0],m:'bore'};
 const BOSS={f:0,name:'Victor Stone',id:10001,d:'HAD',r:12,look:[1,3,1],m:'bore',role:'Chief HAD'};
 const MATE={f:1,name:'Nora Walsh',id:10007,d:'HAD',r:7,look:[0,4,0],m:'clown'};
@@ -61,8 +61,8 @@ function buildShift(seed,day=LAST){R=seeded(seed);BRIEFS={};BD=[5,LAST].includes
  const may=w=>one([null,w]);
  // учебные дни: немного дел, новое идёт первым, верных и неверных заявок примерно поровну
  // день 0: показ обновлений, по одному делу на каждую новинку; меняется вместе со списком UPD в days.js
- [()=>{add(()=>{for(let i=0;i<60;i++)try{return genBreak('brief')}catch{}return brk(null)});A.rep(null);A.rep('disc');A.rep('other');add(()=>genExamReq(null,1));A.hire('up');A.hire(null,1);A.hire('days')},()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
-  ()=>{A.hire(null);A.hire(N[0]);A.pick('hire');A.hire('up');for(const w of mix([one(['days','proof']),null]))A.hire(w,w?0:1);A.pick('back')},
+ [()=>{A.hire(null);A.hire('look');A.hire('up');A.exam();add(()=>{for(let i=0;i<60;i++)try{return genBreak('brief')}catch{}return brk(null)});A.rep(null)},()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
+  ()=>{A.hire(null);A.hire(N[0]);A.hire('look');A.pick('hire');A.hire('up');for(const w of mix([one(['days','proof']),null]))A.hire(w,w?0:1);A.pick('back')},
   ()=>{A.pick('wave');A.air();A.pick('wave');A.hire(may(H[0]));A.rep(may(P[0]))},
   ()=>{A.brk(null);for(const w of mix([B[0],B[1],null,B[2]]))A.brk(w);A.hire(may(H[0]))},
   ()=>{A.pick('brief');A.brief();A.pick('brief');A.brk(may(B[0]));A.exam()},
