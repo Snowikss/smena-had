@@ -1,6 +1,6 @@
 // Смена целиком выводится из зерна: те же дела увидит наставник, когда откроет демку по коду.
 // RULES поднимай при любой правке data.js, gen.js или shift.js: коды от старых правил игра откажется читать.
-const RULES=8;
+const RULES=9;
 const SELF={f:0,name:'Ты',id:10101,d:'HAD',r:6,look:[0,0,0],m:'bore'};
 const BOSS={f:0,name:'Victor Stone',id:10001,d:'HAD',r:12,look:[1,3,1],m:'bore',role:'Chief HAD'};
 const MATE={f:1,name:'Nora Walsh',id:10007,d:'HAD',r:7,look:[0,4,0],m:'clown'};
@@ -44,7 +44,7 @@ function genAbsent(b){const t=b.x.t,why=mix([3,...mix([0,1,2]).slice(0,2)]),ps=w
   if(slot)ev.break.push({p,t:slot[0]-15,rows:[['1',row1(p)],['2',`${hm(slot[0])} – ${hm(slot[1])}`],['3',tags]]});
   if(w==1)ev.leave.push({p,t:0,rows:[['1',row1(p)],['2',`${dd(22)} – ${dd(23)}, 2 дня`],['3',one(['Семейные дела','Поездка к родителям'])],['4',tags]]});
   if(w==2)ev.dm.push({p,t:t-10,s:one(['На брифинг не успею: везу пациента в Paleto Bay. Предупреждаю заранее.','Застрял на операции, к началу не буду. Пишу заранее, как просили.'].map(s=>s.replace('Застрял','Задерживаюсь')))})});
- return{k:'form',t:'absent',ch:'brief',p:BOSS,h:'Кто не пришёл на брифинг',ev,fix:{},okm:'Сверил по каналам и не наказал никого зря.',s:`Брифинг ${b.d} прошёл с ${hm(t)} до ${hm(t+15)}, троих не было. Прежде чем наказывать, сверь каждого с перерывами, отпусками и личкой.`,
+ return{k:'form',t:'absent',ch:'brief',p:BOSS,h:'Кто не пришёл на брифинг',ev,fix:{},okm:'Сверил по каналам и не наказал никого зря.',s:`Брифинг ${b.d} ${FROM_START?`начался в ${hm(t)}`:`прошёл с ${hm(t)} до ${hm(t+15)}`}, троих не было. Прежде чем наказывать, сверь каждого с перерывами, отпусками и личкой.`,
  fields:ps.map((p,i)=>({n:i+1,lb:nickOf(p),l:'Почему не было?',o:ABS.map((x,k)=>({t:x,ok:k==why[i]})),why:[`${p.name} на согласованном перерыве, наказывать нельзя.`,`${p.name} в отпуске с ${dd(22)} по ${dd(23)}.`,`${p.name}: предупреждение пришло в личку заранее.`,`У ${p.name} перерыв закончился в ${hm(t-90)}, отпуска и предупреждения нет. Это неявка (п. 3.23).`][why[i]]}))}}
 const nickOf=p=>`${p.d} | ${p.name} | ${p.id}`;
 
@@ -61,7 +61,7 @@ function buildShift(seed,day=LAST){R=seeded(seed);BRIEFS={};BD=[5,LAST].includes
  const may=w=>one([null,w]);
  // учебные дни: немного дел, новое идёт первым, верных и неверных заявок примерно поровну
  // день 0: показ обновлений, по одному делу на каждую новинку; меняется вместе со списком UPD в days.js
- [()=>{A.rep(null);A.rep('disc');A.rep('other');add(()=>genExamReq(null,1));A.hire('up');A.hire(null,1);A.hire('days')},()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
+ [()=>{add(()=>{for(let i=0;i<60;i++)try{return genBreak('brief')}catch{}return brk(null)});A.rep(null);A.rep('disc');A.rep('other');add(()=>genExamReq(null,1));A.hire('up');A.hire(null,1);A.hire('days')},()=>{A.exam();A.bad();A.exam();A.rep(null);A.rep(P[0]);A.rep(may(P[1]))},
   ()=>{A.hire(null);A.hire(N[0]);A.pick('hire');A.hire('up');for(const w of mix([one(['days','proof']),null]))A.hire(w,w?0:1);A.pick('back')},
   ()=>{A.pick('wave');A.air();A.pick('wave');A.hire(may(H[0]));A.rep(may(P[0]))},
   ()=>{A.brk(null);for(const w of mix([B[0],B[1],null,B[2]]))A.brk(w);A.hire(may(H[0]))},

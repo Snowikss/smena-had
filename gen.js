@@ -29,24 +29,24 @@ const breakBad={
  short:['Перерыв короче 15 минут',x=>`${mins(x.b-x.a)} это мало, один перерыв от 15 минут (п. 5.2).`],
  sum:['Больше 120 минут за день',x=>`Уже брал ${x.prev.map(q=>hm(q[0])+'–'+hm(q[1])).join(' и ')}. С этим выходит ${mins(used(x)+x.b-x.a)} за день при лимите 120 (п. 5.2).`],
  gap:['Меньше часа после прошлого перерыва',x=>`Прошлый перерыв закончился в ${hm(x.prev.at(-1)[1])}, следующий можно с ${hm(x.prev.at(-1)[1]+60)} (п. 5.2).`],
- brief:['Слишком близко к брифингу',x=>x.a<x.br[0]?`Брифинг в ${hm(x.br[0])}, за 10 минут до него уходить нельзя (п. 3.24).`:`Брифинг закончился в ${hm(x.br[1])}, перерыв можно с ${hm(x.br[1]+30)} (п. 3.24).`],
+ brief:['Слишком близко к брифингу',x=>x.a<x.br[0]?`Брифинг в ${hm(x.br[0])}, за 10 минут до него уходить нельзя (п. 3.24).`:`Брифинг ${FROM_START?'начался':'закончился'} в ${hm(x.br[FROM_START?0:1])}, перерыв можно с ${hm(briefFree(x.br))}: ${briefAfter} (п. 3.24).`],
  form:['Пункт 1 не по форме',()=>'В первом пункте нужен не только тег, но и имя со статиком текстом.'],
  tag:['Не хватает тега',(x,p)=>`Нужны ${needTags(p.d)}.`],
  dept:['Тег чужого отдела',(x,p)=>`${p.d=='IN'?'Интерн':'Сотрудник '+p.d} ставит ${needTags(p.d)}. Тут тегнули чужое начальство.`]};
 const used=x=>x.prev.reduce((s,p)=>s+p[1]-p[0],0);
-function breakCheck(x){const v=[],[bs,be]=x.br||[];
+function breakCheck(x){const v=[],[bs]=x.br||[];
  if(x.a-x.now<10)v.push('late'); if(x.a<780||x.b>1200)v.push('edge'); if(x.b-x.a<15)v.push('short');
  if(used(x)+x.b-x.a>120)v.push('sum'); if(x.prev.length&&x.a-x.prev.at(-1)[1]<60)v.push('gap');
- if(x.br){if(x.a>=bs-10&&x.a<be+30)v.push('brief');else if(x.a<bs-10&&x.b>bs-10)v.push('?')}
+ if(x.br){if(x.a>=bs-10&&x.a<briefFree(x.br))v.push('brief');else if(x.a<bs-10&&x.b>bs-10)v.push('?')}
  if(x.w)v.push(x.w);if(x.f1)v.push('form');return v}
 function breakMake(want,B){const now=NOW||720+5*rnd(97),a=now+5*int(1,5),b=a+5*int(want=='short'?1:3,12),prev=[];let t=780+5*rnd(12);
  for(let i=rnd(3);i--;){const e=t+5*int(3,12);if(e>now)break;prev.push([t,e]);t=e+60+5*rnd(12)}
- let br=B||null;if(B===undefined&&(want=='brief'||rnd(3)==0)){const s=now-60+5*rnd(18);br=[s,s+5*int(2,4)];if(s<725||prev.some(p=>p[1]>s-10&&p[0]<br[1]+30))br=null}
+ let br=B||null;if(B===undefined&&(want=='brief'||rnd(3)==0)){const s=now-60+5*rnd(18);br=[s,s+5*int(2,4)];if(s<725||prev.some(p=>p[1]>s-10&&p[0]<briefFree(br)))br=null}
  return{now,a,b,prev,br,w:want=='tag'||want=='dept'?want:'',f1:want=='form'}}
 function genBreak(want=rnd(5)<2?null:one(Object.keys(breakBad))){const ds=['PM','PM','DES','PSED','IN','HAD'].filter(x=>x!=BD||BRIEFS[x]),p=person(one(ds),0),x=until(w=>breakMake(w,BRIEFS[p.d]),breakCheck,want,2500);BRIEFS[p.d]=x.br;p.warn=!rnd(5);p.r=p.d=='IN'?int(1,3):p.d=='PM'?int(4,8):int(6,9);
  return{k:'doc',t:'break',p,s:hello(p,'break'),h:'#перерыв',clock:x.now,x,
  rows:[['1',row1(p,want)],['2',`${hm(x.a)} – ${hm(x.b)}`],['3',tagsOf(p.d,want)]],
- facts:[['Сейчас',hm(x.now)],['Перерывы сегодня',x.prev.length?x.prev.map(q=>hm(q[0])+'–'+hm(q[1])).join(', '):'не было'],['Брифинг',x.br?hm(x.br[0])+'–'+hm(x.br[1]):'нет'],['Взыскания',p.warn?'устный, в отработке':'нет']],
+ facts:[['Сейчас',hm(x.now)],['Перерывы сегодня',x.prev.length?x.prev.map(q=>hm(q[0])+'–'+hm(q[1])).join(', '):'не было'],['Брифинг',x.br?(FROM_START?'в '+hm(x.br[0]):hm(x.br[0])+'–'+hm(x.br[1])):'нет'],['Взыскания',p.warn?'устный, в отработке':'нет']],
  bad:want,why:want?breakBad[want][1](x,p):`Всё чисто: предупреждение за ${mins(x.a-x.now)}, перерыв ${mins(x.b-x.a)}, за день выйдет ${used(x)+x.b-x.a} из 120.${RED(p)}`}}
 
 const TASK={'1-2':['Удостоверение EMS','Мытьё пола, 1 раз'],'2-3':['Sandy Shores, 24 таблетки','Paleto Bay, 24 таблетки'],'3-4':['Фракционный дефибриллятор','ПМП на вызовах, 40']};
